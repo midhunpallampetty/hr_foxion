@@ -46,13 +46,18 @@ export async function recalculatePeriod(employeeDbId: string) {
   const period = await getCurrentSalaryPeriod(employeeDbId);
   const empObjId = new mongoose.Types.ObjectId(employeeDbId);
 
-  // Count present attendance days within current period
-  const attendanceDays = await Attendance.countDocuments({
+  // Count present attendance records within current period
+  const attendanceRecords = await Attendance.find({
     employeeId: empObjId,
     status: "PRESENT",
-  });
+  }).lean();
 
-  const earned = calculateEarnedSalary(period.monthlySalary, attendanceDays, 30);
+  const totalAttendanceCredit = attendanceRecords.reduce((sum: number, rec: any) => {
+    const credit = rec.attendanceCredit !== undefined ? rec.attendanceCredit : (rec.dayType === "HALF_DAY" ? 0.5 : 1.0);
+    return sum + credit;
+  }, 0);
+
+  const earned = calculateEarnedSalary(period.monthlySalary, totalAttendanceCredit, 30);
   const remaining = Math.max(0, earned - period.creditedAmount);
 
   let status: "PENDING" | "PARTIAL" | "PAID" = "PENDING";
@@ -62,7 +67,7 @@ export async function recalculatePeriod(employeeDbId: string) {
     status = "PARTIAL";
   }
 
-  period.attendanceDays = attendanceDays;
+  period.attendanceDays = totalAttendanceCredit;
   period.earnedAmount = earned;
   period.remainingAmount = remaining;
   period.status = status;
@@ -144,6 +149,14 @@ export async function getEmployerSalaryOverview(employerId: string) {
         .sort({ creditedAt: -1 })
         .lean();
 
+      const attendanceRecords = await Attendance.find({
+        employeeId: emp._id,
+        status: "PRESENT",
+      }).lean();
+
+      const fullDays = attendanceRecords.filter((r: any) => r.dayType !== "HALF_DAY").length;
+      const halfDays = attendanceRecords.filter((r: any) => r.dayType === "HALF_DAY").length;
+
       // Rule: Salary is pending if not paid. If not credited within 1st-5th of the month, flag as overdue.
       const isOverdue = period.status !== "PAID" && currentDay > 5;
       const dueStatusText =
@@ -162,6 +175,8 @@ export async function getEmployerSalaryOverview(employerId: string) {
         officeName: emp.officeId?.name || "Office",
         monthlySalary: emp.monthlySalary,
         attendanceDays: period.attendanceDays,
+        fullDays,
+        halfDays,
         earnedAmount: period.earnedAmount,
         creditedAmount: period.creditedAmount,
         remainingAmount: period.remainingAmount,

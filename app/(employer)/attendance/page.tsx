@@ -20,7 +20,11 @@ interface AttendanceRecord {
   id: string;
   date: string;
   timestamp: string;
+  checkOutTimestamp?: string;
   status: string;
+  dayType: "FULL_DAY" | "HALF_DAY";
+  attendanceCredit: number;
+  reason?: string;
   distanceFromOffice: number;
   latitude: number;
   longitude: number;
@@ -179,14 +183,21 @@ export default function EmployerAttendance() {
                   </div>
 
                   <div className="flex items-center justify-between sm:justify-end gap-3 text-xs border-t sm:border-t-0 border-slate-100 pt-2 sm:pt-0">
-                    <div className="flex items-center gap-1 text-slate-600 font-medium">
-                      <Clock className="w-3.5 h-3.5 text-slate-400" />
-                      <span>
-                        {new Date(rec.timestamp).toLocaleTimeString([], {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
-                      </span>
+                    <div className="flex flex-col text-right">
+                      <div className="flex items-center gap-1 text-slate-700 font-semibold">
+                        <Clock className="w-3.5 h-3.5 text-slate-400" />
+                        <span>
+                          In: {new Date(rec.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                          {rec.checkOutTimestamp && (
+                            <> • Out: {new Date(rec.checkOutTimestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</>
+                          )}
+                        </span>
+                      </div>
+                      {rec.reason && (
+                        <span className="text-[10px] text-slate-400 font-medium">
+                          {rec.reason}
+                        </span>
+                      )}
                     </div>
 
                     <div className="flex items-center gap-1 text-slate-700 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-150 font-semibold">
@@ -194,8 +205,12 @@ export default function EmployerAttendance() {
                       <span>{Math.round(rec.distanceFromOffice)}m away</span>
                     </div>
 
-                    <span className="text-xs font-bold px-2.5 py-0.5 bg-emerald-50 text-emerald-700 rounded-md border border-emerald-200">
-                      Present
+                    <span className={`text-xs font-bold px-2.5 py-0.5 rounded-md border ${
+                      rec.dayType === "HALF_DAY"
+                        ? "bg-amber-50 text-amber-700 border-amber-200"
+                        : "bg-emerald-50 text-emerald-700 border-emerald-200"
+                    }`}>
+                      {rec.dayType === "HALF_DAY" ? "Half Day (0.5)" : "Full Day (1.0)"}
                     </span>
                   </div>
                 </div>

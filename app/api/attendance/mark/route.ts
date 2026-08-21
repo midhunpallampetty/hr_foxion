@@ -22,7 +22,8 @@ export async function POST(req: NextRequest) {
       session.userId,
       body.latitude,
       body.longitude,
-      body.accuracy
+      body.accuracy,
+      body.action || "checkin"
     );
 
     return NextResponse.json({

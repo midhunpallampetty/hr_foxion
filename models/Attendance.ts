@@ -6,12 +6,16 @@ export interface IAttendance extends Document {
   employerId: mongoose.Types.ObjectId;
   officeId: mongoose.Types.ObjectId;
   date: string; // YYYY-MM-DD
-  timestamp: Date;
+  timestamp: Date; // Check-in time
+  checkOutTimestamp?: Date; // Check-out time
   latitude: number;
   longitude: number;
   accuracy: number;
   distanceFromOffice: number;
   status: "PRESENT" | "REJECTED";
+  dayType: "FULL_DAY" | "HALF_DAY";
+  attendanceCredit: number; // 1.0 for FULL_DAY, 0.5 for HALF_DAY
+  reason?: string;
   createdAt: Date;
 }
 
@@ -22,11 +26,15 @@ const AttendanceSchema: Schema<IAttendance> = new Schema(
     officeId: { type: Schema.Types.ObjectId, ref: "Office", required: true, index: true },
     date: { type: String, required: true },
     timestamp: { type: Date, default: Date.now },
+    checkOutTimestamp: { type: Date },
     latitude: { type: Number, required: true },
     longitude: { type: Number, required: true },
     accuracy: { type: Number, required: true },
     distanceFromOffice: { type: Number, required: true },
     status: { type: String, enum: ["PRESENT", "REJECTED"], default: "PRESENT" },
+    dayType: { type: String, enum: ["FULL_DAY", "HALF_DAY"], default: "FULL_DAY" },
+    attendanceCredit: { type: Number, default: 1.0 },
+    reason: { type: String },
   },
   { timestamps: true }
 );
