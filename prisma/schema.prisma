@@ -1,0 +1,119 @@
+// Prisma Schema for Mobile-First Attendance & Salary Management System
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  EMPLOYEE
+}
+
+enum EmployeeStatus {
+  ACTIVE
+  INACTIVE
+}
+
+model User {
+  id           String    @id @default(uuid())
+  role         Role      @default(EMPLOYEE)
+  name         String
+  email        String    @unique
+  passwordHash String
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  employeeProfile Employee?
+  officesCreated  Office[]   @relation("EmployerOffices")
+}
+
+model Office {
+  id           String   @id @default(uuid())
+  employerId   String
+  employer     User     @relation("EmployerOffices", fields: [employerId], references: [id], onDelete: Cascade)
+  name         String
+  address      String
+  latitude     Float
+  longitude    Float
+  radiusMeters Float    @default(20.0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  employees   Employee[]
+  attendances Attendance[]
+}
+
+model Employee {
+  id            String         @id @default(uuid())
+  userId        String         @unique
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  employeeId    String         @unique // e.g. EMP001
+  phone         String
+  officeId      String
+  office        Office         @relation(fields: [officeId], references: [id])
+  monthlySalary Float
+  joiningDate   DateTime       @default(now())
+  status        EmployeeStatus @default(ACTIVE)
+  numericPin    String         // Hashed numeric 6-digit PIN
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  attendances    Attendance[]
+  salaryPeriods  SalaryPeriod[]
+  salaryPayments SalaryPayment[]
+}
+
+model Attendance {
+  id                 String   @id @default(uuid())
+  employeeId         String
+  employee           Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  officeId           String
+  office             Office   @relation(fields: [officeId], references: [id], onDelete: Cascade)
+  date               String   // Format: YYYY-MM-DD
+  timestamp          DateTime @default(now())
+  latitude           Float
+  longitude          Float
+  accuracy           Float
+  distanceFromOffice Float
+  status             String   // "PRESENT" or "REJECTED"
+  createdAt          DateTime @default(now())
+
+  @@unique([employeeId, date])
+}
+
+model SalaryPeriod {
+  id              String   @id @default(uuid())
+  employeeId      String
+  employee        Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  startDate       DateTime
+  endDate         DateTime
+  monthlySalary   Float
+  eligibleDays    Int      @default(30)
+  attendanceDays  Int      @default(0)
+  earnedAmount    Float    @default(0.0)
+  creditedAmount  Float    @default(0.0)
+  remainingAmount Float    @default(0.0)
+  status          String   @default("PENDING") // PENDING, PARTIAL, PAID
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  payments SalaryPayment[]
+}
+
+model SalaryPayment {
+  id                   String       @id @default(uuid())
+  salaryPeriodId       String
+  salaryPeriod         SalaryPeriod @relation(fields: [salaryPeriodId], references: [id], onDelete: Cascade)
+  employeeId           String
+  employee             Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  amount               Float
+  creditedAt           DateTime     @default(now())
+  transactionReference String
+  note                 String?
+  createdAt            DateTime     @default(now())
+}

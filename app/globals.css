@@ -1,0 +1,52 @@
+@import 'leaflet/dist/leaflet.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-slate-50 text-slate-900 font-sans antialiased min-h-screen;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* Custom Leaflet Map styling fix */
+.leaflet-container {
+  width: 100%;
+  height: 100%;
+  border-radius: 0.75rem;
+  z-index: 10;
+}
+
+/* Modern Card & Glass Utilities */
+.saas-card {
+  @apply bg-white border border-slate-200/80 rounded-2xl shadow-subtle transition-all duration-200;
+}
+
+.saas-card-interactive {
+  @apply bg-white border border-slate-200/80 rounded-2xl shadow-subtle hover:border-slate-300 hover:shadow-card active:scale-[0.99] transition-all duration-150 cursor-pointer;
+}
+
+.glass-header {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 16px);
+}
+
+/* Subtle Pulsing for Active Action */
+@keyframes soft-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 12px rgba(37, 99, 235, 0);
+  }
+}
+
+.pulse-primary {
+  animation: soft-pulse 2.4s infinite ease-in-out;
+}
