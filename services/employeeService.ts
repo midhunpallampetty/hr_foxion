@@ -40,7 +40,8 @@ export async function createEmployee(
   }
 
   // 3. Generate PIN & Hash
-  const rawPin = data.customPin && data.customPin.length === 6 ? data.customPin : generate6DigitPin();
+  const pinInput = data.customPin || (data as any).pin;
+  const rawPin = pinInput && String(pinInput).trim().length === 6 ? String(pinInput).trim() : generate6DigitPin();
   const hashedPin = await hashPassword(rawPin);
   const defaultUserPassword = await hashPassword("EmpPass123!");
 

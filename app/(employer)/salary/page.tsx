@@ -29,6 +29,8 @@ interface SalaryItem {
   creditedAmount: number;
   remainingAmount: number;
   status: "PENDING" | "PARTIAL" | "PAID";
+  isOverdue?: boolean;
+  dueStatusText?: string;
   salaryPeriodId?: string;
   paymentHistory: Array<{
     id: string;
@@ -191,10 +193,12 @@ export default function EmployerSalaryManagement() {
                         ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                         : item.status === "PARTIAL"
                         ? "bg-amber-50 text-amber-700 border-amber-200"
-                        : "bg-slate-100 text-slate-700 border-slate-200"
+                        : item.isOverdue
+                        ? "bg-rose-50 text-rose-700 border-rose-200"
+                        : "bg-amber-50 text-amber-700 border-amber-200"
                     }`}
                   >
-                    {item.status}
+                    {item.dueStatusText || item.status}
                   </span>
                 </div>
 
@@ -238,17 +242,22 @@ export default function EmployerSalaryManagement() {
                 {item.paymentHistory.length > 0 && (
                   <div className="border-t border-slate-100 pt-2 space-y-1.5">
                     <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
-                      <History className="w-3 h-3 text-slate-400" /> Payout Credits
+                      <History className="w-3 h-3 text-slate-400" /> Payout Credits History
                     </span>
                     {item.paymentHistory.map((pmt) => (
                       <div
                         key={pmt.id}
                         className="flex items-center justify-between text-xs bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-100"
                       >
-                        <span className="font-bold text-emerald-700">
-                          {formatCurrency(pmt.amount)}
-                        </span>
-                        <span className="text-[10px] font-mono text-slate-500">
+                        <div className="flex items-center gap-2">
+                          <span className="font-bold text-emerald-700">
+                            {formatCurrency(pmt.amount)}
+                          </span>
+                          <span className="text-[10px] text-slate-400 font-medium">
+                            • {new Date(pmt.creditedAt).toLocaleDateString("en-IN", { month: "short", day: "numeric", year: "numeric" })}
+                          </span>
+                        </div>
+                        <span className="text-[10px] font-mono text-slate-600 bg-white px-2 py-0.5 rounded border border-slate-200">
                           Ref: {pmt.transactionReference}
                         </span>
                       </div>

@@ -36,6 +36,23 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
   const [monthlySalary, setMonthlySalary] = useState("30000");
   const [pin, setPin] = useState("");
 
+  // Keep officeId in sync when offices prop finishes loading asynchronously
+  React.useEffect(() => {
+    if (offices.length > 0 && (!officeId || !offices.some((o) => o.id === officeId))) {
+      setOfficeId(offices[0].id);
+    }
+  }, [offices, officeId]);
+
+  // Reset toast when modal opens or closes
+  React.useEffect(() => {
+    if (isOpen) {
+      setToastMsg(null);
+      if (offices.length > 0 && (!officeId || !offices.some((o) => o.id === officeId))) {
+        setOfficeId(offices[0].id);
+      }
+    }
+  }, [isOpen]);
+
   const handleGeneratePin = () => {
     // Generate 6-digit numeric password
     const generatedPin = Math.floor(100000 + Math.random() * 900000).toString();
@@ -43,7 +60,8 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
   };
 
   const handleSaveEmployee = async () => {
-    if (!name || !employeeId || !officeId || !pin) {
+    const activeOfficeId = officeId || offices[0]?.id || "";
+    if (!name || !employeeId || !activeOfficeId || !pin) {
       setToastMsg({ type: "error", message: "Please fill out all required fields and generate a password." });
       return;
     }
@@ -59,8 +77,9 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
           name,
           phone,
           employeeId,
-          officeId,
+          officeId: activeOfficeId,
           pin,
+          customPin: pin,
           monthlySalary: parseFloat(monthlySalary) || 30000,
           joiningDate,
         }),

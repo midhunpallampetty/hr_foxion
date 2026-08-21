@@ -74,8 +74,16 @@ export default function MySalaryPage() {
                     {formatCurrency(period.earnedAmount)}
                   </div>
                 </div>
-                <span className="px-3 py-1 bg-emerald-500/20 text-emerald-300 text-xs font-bold rounded-full border border-emerald-500/30">
-                  {period.status || "ACTIVE"}
+                <span
+                  className={`px-3 py-1 text-xs font-bold rounded-full border ${
+                    period.status === "PAID"
+                      ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/30"
+                      : period.isOverdue
+                      ? "bg-rose-500/30 text-rose-200 border-rose-500/40"
+                      : "bg-amber-500/20 text-amber-300 border-amber-500/30"
+                  }`}
+                >
+                  {period.dueStatusText || period.status || "PENDING"}
                 </span>
               </div>
 

@@ -32,6 +32,9 @@ export const CreditSalaryModal: React.FC<CreditSalaryModalProps> = ({
   onSuccess,
 }) => {
   const [amount, setAmount] = useState<string>(remainingAmount.toString());
+  const [creditedAt, setCreditedAt] = useState<string>(
+    new Date().toISOString().split("T")[0]
+  );
   const [reference, setReference] = useState("");
   const [note, setNote] = useState("");
   const [loading, setLoading] = useState(false);
@@ -48,6 +51,19 @@ export const CreditSalaryModal: React.FC<CreditSalaryModalProps> = ({
       return;
     }
 
+    if (!reference || !reference.trim()) {
+      setToast({
+        type: "error",
+        message: "Transaction reference / UTR number is required.",
+      });
+      return;
+    }
+
+    if (!creditedAt) {
+      setToast({ type: "error", message: "Please select payment credit date." });
+      return;
+    }
+
     setLoading(true);
     setToast(null);
 
@@ -59,8 +75,9 @@ export const CreditSalaryModal: React.FC<CreditSalaryModalProps> = ({
           employeeDbId,
           salaryPeriodId,
           amount: numAmount,
-          transactionReference: reference || undefined,
-          note: note || undefined,
+          creditedAt,
+          transactionReference: reference.trim(),
+          note: note ? note.trim() : undefined,
         }),
       });
 
@@ -100,7 +117,7 @@ export const CreditSalaryModal: React.FC<CreditSalaryModalProps> = ({
               <Calendar className="w-3.5 h-3.5 text-slate-400" />
               <span>Salary period:</span>
             </span>
-            <span className="font-bold text-slate-900">{periodLabel || "1 Aug – 30 Aug"}</span>
+            <span className="font-bold text-slate-900">{periodLabel || "Current Month"}</span>
           </div>
 
           <div className="grid grid-cols-3 gap-2 text-center text-xs">
@@ -129,6 +146,18 @@ export const CreditSalaryModal: React.FC<CreditSalaryModalProps> = ({
         <div className="space-y-3">
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
+              Payment Credit Date <span className="text-rose-500">*</span>
+            </label>
+            <input
+              type="date"
+              value={creditedAt}
+              onChange={(e) => setCreditedAt(e.target.value)}
+              className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 font-medium"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">
               Amount to Credit (₹) <span className="text-rose-500">*</span>
             </label>
             <input
@@ -143,13 +172,13 @@ export const CreditSalaryModal: React.FC<CreditSalaryModalProps> = ({
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Payment Reference (Optional)
+              Transaction Reference / UTR Number <span className="text-rose-500">*</span>
             </label>
             <input
               type="text"
               value={reference}
               onChange={(e) => setReference(e.target.value)}
-              placeholder="e.g. UPI/NEFT-9874102"
+              placeholder="e.g. UTR / NEFT / Txn Ref # 9874102"
               className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-brand-500/20"
             />
           </div>

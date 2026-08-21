@@ -23,7 +23,8 @@ export async function POST(req: NextRequest) {
       body.employeeDbId,
       body.amount,
       body.transactionReference,
-      body.note
+      body.note,
+      body.creditedAt
     );
 
     return NextResponse.json({

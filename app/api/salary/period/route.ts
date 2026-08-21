@@ -33,6 +33,18 @@ export async function GET() {
         .sort({ creditedAt: -1 })
         .lean();
 
+      const now = new Date();
+      const currentDay = now.getDate();
+      const isOverdue = period.status !== "PAID" && currentDay > 5;
+      const dueStatusText =
+        period.status === "PAID"
+          ? "PAID"
+          : period.status === "PARTIAL"
+          ? "PARTIAL"
+          : isOverdue
+          ? "OVERDUE (Past 5th)"
+          : "PENDING (Due 1st-5th)";
+
       return NextResponse.json({
         monthlySalary: employee.monthlySalary,
         currentPeriod: {
@@ -44,6 +56,8 @@ export async function GET() {
           creditedAmount: period.creditedAmount,
           remainingAmount: period.remainingAmount,
           status: period.status,
+          isOverdue,
+          dueStatusText,
         },
         payments: payments.map((p: any) => ({
           id: p._id.toString(),

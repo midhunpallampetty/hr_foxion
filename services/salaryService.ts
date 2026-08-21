@@ -76,7 +76,8 @@ export async function recordSalaryPayment(
   employeeDbId: string,
   amount: number,
   transactionReference: string,
-  note?: string
+  note?: string,
+  creditedAt?: string | Date
 ) {
   await connectToDatabase();
 
@@ -90,13 +91,15 @@ export async function recordSalaryPayment(
 
   const period = await getCurrentSalaryPeriod(employeeDbId);
 
+  const payoutDate = creditedAt ? new Date(creditedAt) : new Date();
+
   // Record payment
   const payment = await SalaryPayment.create({
     employeeId: empObjId,
     employerId: employerObjId,
     salaryPeriodId: period._id,
     amount: Number(amount),
-    creditedAt: new Date(),
+    creditedAt: payoutDate,
     transactionReference: transactionReference.trim(),
     note: note ? note.trim() : "",
   });
@@ -109,6 +112,8 @@ export async function recordSalaryPayment(
     period.status = "PAID";
   } else if (period.creditedAmount > 0) {
     period.status = "PARTIAL";
+  } else {
+    period.status = "PENDING";
   }
 
   await period.save();
@@ -126,6 +131,7 @@ export async function getEmployerSalaryOverview(employerId: string) {
     .lean();
 
   const now = new Date();
+  const currentDay = now.getDate();
   const monthName = now.toLocaleString("default", { month: "short" });
   const periodLabel = `1 ${monthName} - ${new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate()} ${monthName}`;
 
@@ -138,6 +144,17 @@ export async function getEmployerSalaryOverview(employerId: string) {
         .sort({ creditedAt: -1 })
         .lean();
 
+      // Rule: Salary is pending if not paid. If not credited within 1st-5th of the month, flag as overdue.
+      const isOverdue = period.status !== "PAID" && currentDay > 5;
+      const dueStatusText =
+        period.status === "PAID"
+          ? "PAID"
+          : period.status === "PARTIAL"
+          ? "PARTIAL"
+          : isOverdue
+          ? "OVERDUE (Past 5th)"
+          : "PENDING (Due 1st-5th)";
+
       return {
         employeeDbId: emp._id.toString(),
         employeeId: emp.employeeId,
@@ -149,6 +166,8 @@ export async function getEmployerSalaryOverview(employerId: string) {
         creditedAmount: period.creditedAmount,
         remainingAmount: period.remainingAmount,
         status: period.status,
+        isOverdue,
+        dueStatusText,
         paymentHistory: payments.map((p: any) => ({
           id: p._id.toString(),
           amount: p.amount,
