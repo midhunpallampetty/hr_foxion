@@ -3,6 +3,8 @@ import { getSession } from "@/lib/auth";
 import { createOffice, getOfficesByEmployer, updateOffice } from "@/services/officeService";
 import { validateCreateOfficePayload } from "@/validations/office";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   try {
     const session = await getSession();

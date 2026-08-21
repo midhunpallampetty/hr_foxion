@@ -6,6 +6,8 @@ import { verifyPassword, setAuthCookie, JWTPayload } from "@/lib/auth";
 import { validateLoginPayload } from "@/validations/auth";
 import { ensureSeedDataInitialized } from "@/lib/seed";
 
+export const dynamic = "force-dynamic";
+
 export async function POST(req: NextRequest) {
   try {
     await connectToDatabase();

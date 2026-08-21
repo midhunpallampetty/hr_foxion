@@ -3,6 +3,8 @@ import { getSession } from "@/lib/auth";
 import { recordSalaryPayment } from "@/services/salaryService";
 import { validateSalaryCreditPayload } from "@/validations/salary";
 
+export const dynamic = "force-dynamic";
+
 export async function POST(req: NextRequest) {
   try {
     const session = await getSession();

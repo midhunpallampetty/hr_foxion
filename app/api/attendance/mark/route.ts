@@ -3,6 +3,8 @@ import { getSession } from "@/lib/auth";
 import { markAttendance } from "@/services/attendanceService";
 import { validateAttendancePayload } from "@/validations/attendance";
 
+export const dynamic = "force-dynamic";
+
 export async function POST(req: NextRequest) {
   try {
     const session = await getSession();

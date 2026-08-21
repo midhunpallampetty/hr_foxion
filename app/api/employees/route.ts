@@ -7,6 +7,8 @@ import {
 } from "@/services/employeeService";
 import { validateCreateEmployeePayload } from "@/validations/employee";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   try {
     const session = await getSession();
